@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五種 LINE 貼圖｜Pei</title>
+<meta name="description" content="同一位作者 Pei 的五組 LINE 貼圖：全螢幕、特效、動態、靜態、訊息貼圖，各有什麼不同。">
+<link rel="icon" href="pei/37328368_main.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7f1;--ink:#2a2230;--mut:#6b6070;--line:#efdfd4;--c-full:#ff8a7a;--c-effect:#b58cff;--c-anim:#4fb8a8;--c-static:#f2b134;--c-message:#5d9cec}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:light;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,247,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.topbar a{flex:none;display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:.95rem;text-decoration:none}
+.topbar a img{width:28px;height:28px;object-fit:contain}
+.topbar a:hover{border-color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+header.wrap{padding-top:64px;padding-bottom:40px;text-align:center}
+.by{font-weight:700;color:var(--mut);letter-spacing:.08em}
+h1{font-size:clamp(2.6rem,7vw,4.8rem);font-weight:900;line-height:1.15;margin:8px 0 16px}
+.lead{color:var(--mut);font-size:1.15rem;max-width:34em;margin:auto}
+.mains{display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap}
+.mains img{width:96px;height:96px;object-fit:contain}
+
+section.type{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:start;padding:56px 0;border-top:1px solid var(--line)}
+.label{display:inline-block;padding:3px 14px;border-radius:99px;background:var(--c);color:#fff;font-weight:900;font-size:.95rem}
+section.type h2{font-size:clamp(2rem,4vw,2.8rem);font-weight:900;line-height:1.2;margin:12px 0 10px}
+.desc{font-size:1.15rem;max-width:30em}
+.meta{color:var(--mut);font-size:.95rem;margin-top:8px}
+.meta a{color:inherit}
+.thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:24px}
+.thumb{padding:4px;border:2px solid transparent;border-radius:12px;background:#fff;cursor:pointer}
+.thumb[aria-pressed=true]{border-color:var(--c)}
+.thumb img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.hint{color:var(--mut);font-size:.9rem;margin-top:10px}
+
+/* 手機示意：貼圖在聊天室裡的樣子 */
+.phone{position:sticky;top:96px;border:10px solid var(--ink);border-radius:40px;background:var(--ink);overflow:hidden}
+.screen{position:relative;aspect-ratio:9/16;background:linear-gradient(#cfe0ee,#b9cfe2);overflow:hidden}
+.chat{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px 14px}
+.bubble{max-width:75%;padding:8px 14px;border-radius:18px;background:#fff;font-size:.9rem;line-height:1.5}
+.bubble.me{align-self:flex-end;background:#d7f5c8}
+.sent{align-self:flex-end;width:52%;height:auto}
+.overlay{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);pointer-events:none}
+.overlay[hidden]{display:none}
+.replay{display:block;width:100%;margin-top:12px;padding:11px;border:0;border-radius:99px;background:var(--c);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mut);font-size:.95rem}
+
+@media(max-width:900px){
+  section.type{grid-template-columns:minmax(0,1fr);gap:24px}
+  .demo{order:-1}
+  .phone{position:relative;top:0;width:min(280px,75%);margin:auto}
+  .replay{width:min(280px,75%);margin:12px auto 0}
+  .thumbs{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  header.wrap{padding-top:40px;padding-bottom:24px}
+  .mains img{width:56px;height:56px}
+  section.type{padding:40px 0}
+  .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="貼圖類型"><div class="wrap" id="nav"></div></nav>
+<header class="wrap">
+  <div class="by">作者 Pei</div>
+  <h1>五種 LINE 貼圖</h1>
+  <p class="lead">同一個可愛角色，做成全螢幕、特效、動態、靜態、訊息五種貼圖。點選貼圖，旁邊的手機會示範它在聊天室裡的樣子。</p>
+  <div class="mains" id="mains"></div>
+</header>
+<main class="wrap" id="sections"></main>
+<footer><div class="wrap">貼圖圖片與版權屬作者 Pei 所有，取自 LINE 貼圖小舖</div></footer>
+
+<script>
+// 圖片都在 pei 資料夾：{貼圖編號}.png 是靜態圖，{貼圖編號}_anim.png 是動畫，{組編號}_main.png 是主圖
+const SETS = [
+  { key:'full',    kind:'popup',     label:'全螢幕貼圖', c:'--c-full',    set:37328368, title:'Cute Full Screen Stickers',               first:915722569, n:16,
+    desc:'傳出去之後，動畫會蓋滿整個聊天畫面播放，最有存在感。' },
+  { key:'effect',  kind:'popup',     label:'特效貼圖',   c:'--c-effect',  set:37296640, title:'Cute Effect Stickers',                    first:914986817, n:8,
+    desc:'貼圖播放時，聊天室畫面會跟著出現滿版的動畫特效，像愛心、彩帶灑滿螢幕。' },
+  { key:'anim',    kind:'animation', label:'動態貼圖',   c:'--c-anim',    set:37177919, title:'Pei-萌萌活力日常！超可愛Q版動態貼圖',      first:912156569, n:16,
+    desc:'貼圖本身會動，在對話裡播放一小段動畫，不會蓋到其他訊息。' },
+  { key:'static',  kind:'static',    label:'靜態貼圖',   c:'--c-static',  set:33062387, title:'小小呈呈',                                first:821288177, n:16,
+    desc:'最基本的貼圖：一張圖、不會動，表情和文字要一眼就看懂。' },
+  { key:'message', kind:'static',    label:'訊息貼圖',   c:'--c-message', set:37348020, title:'Cute Message Stickers-',                  first:916196921, n:8,
+    desc:'貼圖上的文字可以自己改，傳送前打上想說的話。這裡看到的是預設文字。' },
+];
+const CHAT = {
+  full:    ['今天報告好順利！', '太厲害了吧'],
+  effect:  ['我考上了！！', '真的嗎！'],
+  anim:    ['早安～今天也要加油', '早安'],
+  static:  ['晚餐吃什麼？', '都可以'],
+  message: ['生日快樂！', '謝謝你～'],
+};
+const HINT = { popup:'點選貼圖播放；動畫只播一次，可按「再播一次」。', animation:'點選貼圖看它在對話裡動起來。', static:'點選貼圖看它在對話裡的樣子。' };
+const still = id => `pei/${id}.png`;
+const anim  = id => `pei/${id}_anim.png`;
+const $ = (sel, el = document) => el.querySelector(sel);
+
+$('#nav').innerHTML = SETS.map(s => `<a href="#${s.key}"><img src="pei/${s.set}_main.png" alt="">${s.label}</a>`).join('');
+$('#mains').innerHTML = SETS.map(s => `<img src="pei/${s.set}_main.png" alt="${s.label}主圖" width="96" height="96">`).join('');
+$('#sections').innerHTML = SETS.map(s => {
+  const ids = Array.from({ length: s.n }, (_, k) => s.first + k);
+  return `
+  <section class="type" id="${s.key}" style="--c:var(${s.c})" aria-labelledby="h-${s.key}">
+    <div>
+      <span class="label">${s.label}</span>
+      <h2 id="h-${s.key}">${s.title}</h2>
+      <p class="desc">${s.desc}</p>
+      <p class="meta">共 ${s.n} 張｜<a href="https://line.me/S/sticker/${s.set}" target="_blank" rel="noopener">到 LINE 貼圖小舖看這組 ↗</a></p>
+      <div class="thumbs">${ids.map((id, k) => `
+        <button class="thumb" type="button" data-id="${id}" aria-pressed="${k === 0}" aria-label="第 ${k + 1} 張">
+          <img src="${still(id)}" alt="" loading="lazy" width="96" height="96">
+        </button>`).join('')}
+      </div>
+      <p class="hint">${HINT[s.kind]}</p>
+    </div>
+    <div class="demo">
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="chat">
+            <p class="bubble">${CHAT[s.key][0]}</p>
+            <p class="bubble me">${CHAT[s.key][1]}</p>
+            <img class="sent" src="${still(ids[0])}" alt="">
+          </div>
+          <img class="overlay" alt="" hidden>
+        </div>
+      </div>
+      ${s.kind === 'popup' ? '<button class="replay" type="button">再播一次</button>' : ''}
+    </div>
+  </section>`;
+}).join('');
+
+// 在手機示意裡播放一張貼圖。全螢幕／特效動畫只播一次，加上時間參數讓瀏覽器重新播放
+function play(sec, id) {
+  const s = SETS.find(x => x.key === sec.id);
+  sec.dataset.current = id;
+  const sent = $('.sent', sec), overlay = $('.overlay', sec);
+  sent.src = s.kind === 'animation' ? anim(id) : still(id);
+  if (s.kind === 'popup') {
+    overlay.hidden = true;
+    const a = new Image();
+    a.onload = () => { if (sec.dataset.current == id) { overlay.src = a.src; overlay.hidden = false; } };
+    a.src = `${anim(id)}?t=${Date.now()}`;
+  }
+}
+
+document.querySelectorAll('section.type').forEach(sec => {
+  sec.addEventListener('click', e => {
+    const t = e.target.closest('.thumb');
+    if (t) {
+      sec.querySelectorAll('.thumb').forEach(b => b.setAttribute('aria-pressed', b === t));
+      play(sec, t.dataset.id);
+      // 手機版示意在貼圖上方，點選後若看不到就捲回去
+      const r = $('.phone', sec).getBoundingClientRect();
+      if (r.bottom < 80 || r.top > innerHeight) $('.phone', sec).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    } else if (e.target.closest('.replay')) {
+      play(sec, sec.dataset.current);
+    }
+  });
+});
+
+// 捲到該區時自動播第一張；偏好減少動態的使用者不自動播放
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (!en.isIntersecting) return;
+  io.unobserve(en.target);
+  const first = $('.thumb', en.target).dataset.id;
+  if (calm) en.target.dataset.current = first; else play(en.target, first);
+}), { threshold: .4 });
+document.querySelectorAll('section.type').forEach(sec => { sec.dataset.current = $('.thumb', sec).dataset.id; io.observe(sec); });
+</script>
+</body>
+</html>
