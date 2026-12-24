@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 剪輯影片｜影音與影像設計整合應用</title>
+<meta name="description" content="影音與影像設計整合應用課程，學生用 AI 剪輯的影片作品（2026 年 12 月 23 日）。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gallery.css">
+<style>
+.tile .poster{position:relative;display:block;width:100%;aspect-ratio:3/4;margin-bottom:12px;border-radius:16px;overflow:hidden;background:#1f2a24}
+.tile .poster img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;margin:0}
+.tile .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.tile .play::after{content:"";position:absolute;left:25px;top:20px;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent var(--ink)}
+.tile .len{position:absolute;right:10px;bottom:10px;padding:2px 10px;border-radius:99px;background:rgba(20,30,24,.78);color:#fff;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tile:hover .play{transform:scale(1.08)}
+dialog.vid{width:auto;max-width:calc(100vw - 32px);background:#111}
+.vid .player{position:relative;display:flex;flex-direction:column}
+.vid video,.vid .photo{display:block;max-width:calc(100vw - 32px);max-height:calc(100dvh - 120px);width:auto;height:auto;margin:0 auto;background:#000}
+.vid .bar{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#fff}
+.vid .bar h2{font-size:1.3rem;font-weight:900;line-height:1.3}
+.vid .bar .set{margin:0}
+.vid .bar .close{position:static;margin-left:auto;flex:none}
+@media(prefers-reduced-motion:reduce){.tile:hover .play{transform:none}}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="作品類型">
+  <div class="wrap">
+    <a class="brand" href="index.html">影音與影像設計整合應用</a>
+    <div class="tabs">
+      <a href="index.html">靜態貼圖</a>
+      <a href="animated.html">動態貼圖</a>
+      <a href="stickers.html">全螢幕貼圖</a>
+      <a href="sites.html">個人網站</a>
+      <a href="clips.html" aria-current="page">AI 剪輯影片</a>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="course">同學的影片作品｜2026 年 12 月 23 日</div>
+    <h1>AI 剪輯影片</h1>
+    <p class="lead"><span id="students"></span> 位同學、<span id="count"></span> 件作品，用 AI 把自己的照片和故事剪成影片。點選作品就能播放。</p>
+  </header>
+  <main class="grid" id="grid"></main>
+</div>
+<footer><div class="wrap">影音與影像設計整合應用｜影片內容與版權屬各創作者所有</div></footer>
+
+<dialog id="dlg" class="vid" aria-labelledby="dName">
+  <div class="player">
+    <video id="vid" controls playsinline preload="none"></video>
+    <img id="pic" class="photo" alt="" hidden>
+    <div class="bar">
+      <div>
+        <h2 id="dName"></h2>
+        <p class="set" id="dSet"></p>
+      </div>
+      <button class="close" id="close" type="button" aria-label="關閉">×</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// 資料來源：1223影片作品收集名單.xlsx（作品明細）；原始檔在 20261223_AI剪輯影片／。
+// 檔案放在 clips/，檔名用學號（同一人多件加 -1、-2）；封面放在 clips/posters/，同檔名 .jpg。
+// 影片寫 sec（秒數），照片寫 photo:true；w、h 是原始寬高。林美絹兩支影片相同，只放一支
+const ITEMS = [
+  { name:'張好', file:'115121902-1', sec:31, w:404, h:720 },
+  { name:'洪金魚', file:'115121903-1', sec:69, w:404, h:720 },
+  { name:'林美絹', file:'115121904-1', sec:112, w:404, h:720 },
+  { name:'陳慶豐', file:'115121905-1', sec:8, w:1280, h:720 },
+  { name:'陳慶豐', file:'115121905-2', photo:true, w:1920, h:1080 },
+  { name:'陳慶豐', file:'115121905-3', sec:8, w:720, h:1280 },
+  { name:'陳慶豐', file:'115121905-4', sec:43, w:1280, h:720 },
+  { name:'莊明薏', file:'115121906-1', sec:53, w:720, h:1280 },
+  { name:'陳坤榮', file:'115121907-1', sec:20, w:404, h:720 },
+  { name:'方碧蓮', file:'115121908-1', sec:33, w:1280, h:720 },
+  { name:'方碧蓮', file:'115121908-2', sec:30, w:1280, h:720 },
+  { name:'方碧蓮', file:'115121908-3', sec:43, w:1280, h:720 },
+  { name:'沈淑娟', file:'115121909-1', sec:8, w:360, h:640 },
+  { name:'沈淑娟', file:'115121909-2', sec:93, w:404, h:720 },
+  { name:'黃瓊璧', file:'115121911-1', sec:34, w:404, h:720 },
+  { name:'鄭麗玲', file:'115121913-1', sec:96, w:404, h:720 },
+  { name:'鄭麗玲', file:'115121913-2', sec:120, w:404, h:720 },
+  { name:'余美琴', file:'115121916-1', sec:8, w:360, h:640 },
+  { name:'劉秀美', file:'115121917-1', sec:8, w:720, h:1280 },
+  { name:'劉秀美', file:'115121917-2', sec:59, w:720, h:1280 },
+  { name:'鄭景文', file:'115121918-1', sec:8, w:360, h:640 },
+  { name:'鄭景文', file:'115121918-2', sec:4, w:1280, h:720 },
+  { name:'鄭景文', file:'115121918-3', sec:60, w:404, h:720 },
+  { name:'王明春', file:'115121920-1', sec:8, w:360, h:640 },
+  { name:'王明春', file:'115121920-2', sec:90, w:404, h:720 },
+  { name:'曾憲維', file:'115121921-1', sec:62, w:404, h:720 },
+  { name:'蔡和達', file:'115121922-1', photo:true, w:1024, h:1536 },
+  { name:'蔡和達', file:'115121922-2', photo:true, w:1024, h:1536 },
+  { name:'蔡和達', file:'115121922-3', sec:60, w:1280, h:720 },
+  { name:'蔡和達', file:'115121922-4', photo:true, w:1280, h:720 },
+  { name:'李麗娟', file:'115121924-1', sec:43, w:720, h:1280 },
+  { name:'張彩琳', file:'115121930-1', sec:24, w:404, h:720 },
+  { name:'孫禌祿', file:'115121931-1', sec:42, w:1280, h:720 },
+  { name:'羅瑞鑫', file:'114121901-1', sec:38, w:404, h:720 },
+  { name:'楊環綠', file:'114121903-1', sec:28, w:404, h:720 },
+  { name:'楊環綠', file:'114121903-2', sec:67, w:720, h:1280 },
+  { name:'高殿珠', file:'114121907-1', sec:125, w:404, h:720 },
+  { name:'蔡秀枝', file:'114121908-1', sec:35, w:404, h:720 },
+  { name:'蔡秋香', file:'114121909-1', sec:37, w:404, h:720 },
+  { name:'吳曉麗', file:'114121911-1', sec:10, w:720, h:1280 },
+  { name:'董秀鳳', file:'114121912-1', sec:42, w:404, h:720 },
+];
+
+const $ = id => document.getElementById(id);
+const tint = i => `var(--t${i % 5})`;
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// 同一人有多件時，依序標「作品 1、作品 2…」
+const total = {}, seen = {};
+ITEMS.forEach(v => total[v.name] = (total[v.name] || 0) + 1);
+ITEMS.forEach(v => {
+  seen[v.name] = (seen[v.name] || 0) + 1;
+  const no = total[v.name] > 1 ? `作品 ${seen[v.name]}` : '';
+  v.label = [no, v.photo ? '照片' : ''].filter(Boolean).join('｜') || '影片作品';
+});
+
+$('students').textContent = Object.keys(total).length;
+$('count').textContent = ITEMS.length;
+$('grid').innerHTML = ITEMS.map((v, i) => `
+  <button class="tile" type="button" data-i="${i}" style="background:${tint(i)}" aria-label="${v.photo ? '看' : '播放'} ${v.name} ${v.label}${v.photo ? '' : '，' + mmss(v.sec)}">
+    <span class="poster">
+      <img src="clips/posters/${v.file}.jpg" alt="" loading="lazy" width="480" height="640">
+      ${v.photo ? '' : `<span class="play" aria-hidden="true"></span>
+      <span class="len" aria-hidden="true">${mmss(v.sec)}</span>`}
+    </span>
+    <span class="name">${v.name}</span>
+    <span class="set">${v.label}</span>
+  </button>`).join('');
+
+const vid = $('vid'), pic = $('pic');
+$('grid').addEventListener('click', e => {
+  const t = e.target.closest('.tile');
+  if (!t) return;
+  const v = ITEMS[+t.dataset.i];
+  $('dName').textContent = v.name;
+  $('dSet').textContent = v.photo ? v.label : `${v.label}｜${mmss(v.sec)}`;
+  vid.hidden = !!v.photo;
+  pic.hidden = !v.photo;
+  if (v.photo) {
+    pic.src = `clips/${v.file}.jpg`;
+    pic.alt = `${v.name}的照片作品`;
+  } else {
+    vid.poster = `clips/posters/${v.file}.jpg`;
+    vid.src = `clips/${v.file}.mp4`;
+  }
+  $('dlg').showModal();
+  if (!v.photo) vid.play().catch(() => {});
+});
+$('close').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+$('dlg').addEventListener('close', () => { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.removeAttribute('src'); });
+</script>
+</body>
+</html>
