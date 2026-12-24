@@ -18,6 +18,7 @@
 .tile:hover .play{transform:scale(1.08)}
 dialog.vid{width:auto;max-width:calc(100vw - 32px);background:#111}
 .vid .player{position:relative;display:flex;flex-direction:column}
+.vid iframe{display:block;border:0;margin:0 auto;background:#000}
 .vid video,.vid .photo{display:block;max-width:calc(100vw - 32px);max-height:calc(100dvh - 120px);width:auto;height:auto;margin:0 auto;background:#000}
 .vid .bar{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#fff}
 .vid .bar h2{font-size:1.3rem;font-weight:900;line-height:1.3}
@@ -52,6 +53,7 @@ dialog.vid{width:auto;max-width:calc(100vw - 32px);background:#111}
 <dialog id="dlg" class="vid" aria-labelledby="dName">
   <div class="player">
     <video id="vid" controls playsinline preload="none"></video>
+    <iframe id="yt" title="YouTube 影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
     <img id="pic" class="photo" alt="" hidden>
     <div class="bar">
       <div>
@@ -67,51 +69,55 @@ dialog.vid{width:auto;max-width:calc(100vw - 32px);background:#111}
 // 資料來源：1223影片作品收集名單.xlsx（作品明細）；原始檔在 20261223_AI剪輯影片／。
 // 檔案放在 clips/，檔名用學號（同一人多件加 -1、-2）；封面放在 clips/posters/，同檔名 .jpg。
 // 影片寫 sec（秒數），照片寫 photo:true；w、h 是原始寬高。林美絹兩支影片相同，只放一支
+// yt：YouTube 連結（貼整個網址即可，watch、youtu.be、shorts 都可以）。有填就用 YouTube 播放與封面，空白則用 clips/ 裡的 mp4
 const ITEMS = [
-  { name:'張好', file:'115121902-1', sec:31, w:404, h:720 },
-  { name:'洪金魚', file:'115121903-1', sec:69, w:404, h:720 },
-  { name:'林美絹', file:'115121904-1', sec:112, w:404, h:720 },
-  { name:'陳慶豐', file:'115121905-1', sec:8, w:1280, h:720 },
+  { name:'張好', file:'115121902-1', sec:31, w:404, h:720, yt:'' },
+  { name:'洪金魚', file:'115121903-1', sec:69, w:404, h:720, yt:'' },
+  { name:'林美絹', file:'115121904-1', sec:112, w:404, h:720, yt:'' },
+  { name:'陳慶豐', file:'115121905-1', sec:8, w:1280, h:720, yt:'' },
   { name:'陳慶豐', file:'115121905-2', photo:true, w:1920, h:1080 },
-  { name:'陳慶豐', file:'115121905-3', sec:8, w:720, h:1280 },
-  { name:'陳慶豐', file:'115121905-4', sec:43, w:1280, h:720 },
-  { name:'莊明薏', file:'115121906-1', sec:53, w:720, h:1280 },
-  { name:'陳坤榮', file:'115121907-1', sec:20, w:404, h:720 },
-  { name:'方碧蓮', file:'115121908-1', sec:33, w:1280, h:720 },
-  { name:'方碧蓮', file:'115121908-2', sec:30, w:1280, h:720 },
-  { name:'方碧蓮', file:'115121908-3', sec:43, w:1280, h:720 },
-  { name:'沈淑娟', file:'115121909-1', sec:8, w:360, h:640 },
-  { name:'沈淑娟', file:'115121909-2', sec:93, w:404, h:720 },
-  { name:'黃瓊璧', file:'115121911-1', sec:34, w:404, h:720 },
-  { name:'鄭麗玲', file:'115121913-1', sec:96, w:404, h:720 },
-  { name:'鄭麗玲', file:'115121913-2', sec:120, w:404, h:720 },
-  { name:'余美琴', file:'115121916-1', sec:8, w:360, h:640 },
-  { name:'劉秀美', file:'115121917-1', sec:8, w:720, h:1280 },
-  { name:'劉秀美', file:'115121917-2', sec:59, w:720, h:1280 },
-  { name:'鄭景文', file:'115121918-1', sec:8, w:360, h:640 },
-  { name:'鄭景文', file:'115121918-2', sec:4, w:1280, h:720 },
-  { name:'鄭景文', file:'115121918-3', sec:60, w:404, h:720 },
-  { name:'王明春', file:'115121920-1', sec:8, w:360, h:640 },
-  { name:'王明春', file:'115121920-2', sec:90, w:404, h:720 },
-  { name:'曾憲維', file:'115121921-1', sec:62, w:404, h:720 },
+  { name:'陳慶豐', file:'115121905-3', sec:8, w:720, h:1280, yt:'' },
+  { name:'陳慶豐', file:'115121905-4', sec:43, w:1280, h:720, yt:'' },
+  { name:'莊明薏', file:'115121906-1', sec:53, w:720, h:1280, yt:'' },
+  { name:'陳坤榮', file:'115121907-1', sec:20, w:404, h:720, yt:'' },
+  { name:'方碧蓮', file:'115121908-1', sec:33, w:1280, h:720, yt:'' },
+  { name:'方碧蓮', file:'115121908-2', sec:30, w:1280, h:720, yt:'' },
+  { name:'方碧蓮', file:'115121908-3', sec:43, w:1280, h:720, yt:'' },
+  { name:'沈淑娟', file:'115121909-1', sec:8, w:360, h:640, yt:'' },
+  { name:'沈淑娟', file:'115121909-2', sec:93, w:404, h:720, yt:'' },
+  { name:'黃瓊璧', file:'115121911-1', sec:34, w:404, h:720, yt:'' },
+  { name:'鄭麗玲', file:'115121913-1', sec:96, w:404, h:720, yt:'' },
+  { name:'鄭麗玲', file:'115121913-2', sec:120, w:404, h:720, yt:'' },
+  { name:'余美琴', file:'115121916-1', sec:8, w:360, h:640, yt:'' },
+  { name:'劉秀美', file:'115121917-1', sec:8, w:720, h:1280, yt:'' },
+  { name:'劉秀美', file:'115121917-2', sec:59, w:720, h:1280, yt:'' },
+  { name:'鄭景文', file:'115121918-1', sec:8, w:360, h:640, yt:'' },
+  { name:'鄭景文', file:'115121918-2', sec:4, w:1280, h:720, yt:'' },
+  { name:'鄭景文', file:'115121918-3', sec:60, w:404, h:720, yt:'' },
+  { name:'王明春', file:'115121920-1', sec:8, w:360, h:640, yt:'' },
+  { name:'王明春', file:'115121920-2', sec:90, w:404, h:720, yt:'' },
+  { name:'曾憲維', file:'115121921-1', sec:62, w:404, h:720, yt:'' },
   { name:'蔡和達', file:'115121922-1', photo:true, w:1024, h:1536 },
   { name:'蔡和達', file:'115121922-2', photo:true, w:1024, h:1536 },
-  { name:'蔡和達', file:'115121922-3', sec:60, w:1280, h:720 },
+  { name:'蔡和達', file:'115121922-3', sec:60, w:1280, h:720, yt:'' },
   { name:'蔡和達', file:'115121922-4', photo:true, w:1280, h:720 },
-  { name:'李麗娟', file:'115121924-1', sec:43, w:720, h:1280 },
-  { name:'張彩琳', file:'115121930-1', sec:24, w:404, h:720 },
-  { name:'孫禌祿', file:'115121931-1', sec:42, w:1280, h:720 },
-  { name:'羅瑞鑫', file:'114121901-1', sec:38, w:404, h:720 },
-  { name:'楊環綠', file:'114121903-1', sec:28, w:404, h:720 },
-  { name:'楊環綠', file:'114121903-2', sec:67, w:720, h:1280 },
-  { name:'高殿珠', file:'114121907-1', sec:125, w:404, h:720 },
-  { name:'蔡秀枝', file:'114121908-1', sec:35, w:404, h:720 },
-  { name:'蔡秋香', file:'114121909-1', sec:37, w:404, h:720 },
-  { name:'吳曉麗', file:'114121911-1', sec:10, w:720, h:1280 },
-  { name:'董秀鳳', file:'114121912-1', sec:42, w:404, h:720 },
+  { name:'李麗娟', file:'115121924-1', sec:43, w:720, h:1280, yt:'' },
+  { name:'張彩琳', file:'115121930-1', sec:24, w:404, h:720, yt:'' },
+  { name:'孫禌祿', file:'115121931-1', sec:42, w:1280, h:720, yt:'' },
+  { name:'羅瑞鑫', file:'114121901-1', sec:38, w:404, h:720, yt:'' },
+  { name:'楊環綠', file:'114121903-1', sec:28, w:404, h:720, yt:'' },
+  { name:'楊環綠', file:'114121903-2', sec:67, w:720, h:1280, yt:'' },
+  { name:'高殿珠', file:'114121907-1', sec:125, w:404, h:720, yt:'' },
+  { name:'蔡秀枝', file:'114121908-1', sec:35, w:404, h:720, yt:'' },
+  { name:'蔡秋香', file:'114121909-1', sec:37, w:404, h:720, yt:'' },
+  { name:'吳曉麗', file:'114121911-1', sec:10, w:720, h:1280, yt:'' },
+  { name:'董秀鳳', file:'114121912-1', sec:42, w:404, h:720, yt:'' },
 ];
 
 const $ = id => document.getElementById(id);
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u || '') ? u : ''); };
+ITEMS.forEach(v => v.ytid = ytId(v.yt));
+const posterOf = v => v.ytid ? `https://i.ytimg.com/vi/${v.ytid}/hqdefault.jpg` : `clips/posters/${v.file}.jpg`;
 const tint = i => `var(--t${i % 5})`;
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // 同一人有多件時，依序標「作品 1、作品 2…」
@@ -128,7 +134,7 @@ $('count').textContent = ITEMS.length;
 $('grid').innerHTML = ITEMS.map((v, i) => `
   <button class="tile" type="button" data-i="${i}" style="background:${tint(i)}" aria-label="${v.photo ? '看' : '播放'} ${v.name} ${v.label}${v.photo ? '' : '，' + mmss(v.sec)}">
     <span class="poster">
-      <img src="clips/posters/${v.file}.jpg" alt="" loading="lazy" width="480" height="640">
+      <img src="${posterOf(v)}" alt="" loading="lazy" width="480" height="640">
       ${v.photo ? '' : `<span class="play" aria-hidden="true"></span>
       <span class="len" aria-hidden="true">${mmss(v.sec)}</span>`}
     </span>
@@ -136,16 +142,23 @@ $('grid').innerHTML = ITEMS.map((v, i) => `
     <span class="set">${v.label}</span>
   </button>`).join('');
 
-const vid = $('vid'), pic = $('pic');
+const vid = $('vid'), pic = $('pic'), yt = $('yt');
 $('grid').addEventListener('click', e => {
   const t = e.target.closest('.tile');
   if (!t) return;
   const v = ITEMS[+t.dataset.i];
   $('dName').textContent = v.name;
   $('dSet').textContent = v.photo ? v.label : `${v.label}｜${mmss(v.sec)}`;
-  vid.hidden = !!v.photo;
+  vid.hidden = !!v.photo || !!v.ytid;
   pic.hidden = !v.photo;
-  if (v.photo) {
+  yt.hidden = !v.ytid;
+  if (v.ytid) {
+    // 依原始比例算出最大可用尺寸（直式影片不會變成橫的黑框）
+    const k = Math.min((innerWidth - 32) / v.w, (innerHeight - 120) / v.h);
+    yt.style.width = Math.round(v.w * k) + 'px';
+    yt.style.height = Math.round(v.h * k) + 'px';
+    yt.src = `https://www.youtube-nocookie.com/embed/${v.ytid}?autoplay=1&rel=0&playsinline=1`;
+  } else if (v.photo) {
     pic.src = `clips/${v.file}.jpg`;
     pic.alt = `${v.name}的照片作品`;
   } else {
@@ -153,11 +166,11 @@ $('grid').addEventListener('click', e => {
     vid.src = `clips/${v.file}.mp4`;
   }
   $('dlg').showModal();
-  if (!v.photo) vid.play().catch(() => {});
+  if (!v.photo && !v.ytid) vid.play().catch(() => {});
 });
 $('close').addEventListener('click', () => $('dlg').close());
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
-$('dlg').addEventListener('close', () => { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.removeAttribute('src'); });
+$('dlg').addEventListener('close', () => { vid.pause(); vid.removeAttribute('src'); vid.load(); pic.removeAttribute('src'); yt.removeAttribute('src'); });
 </script>
 </body>
 </html>
