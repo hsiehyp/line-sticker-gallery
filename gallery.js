@@ -72,3 +72,11 @@ $('thumbs').addEventListener('click', e => {
 $('close').addEventListener('click', () => $('dlg').close());
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 $('dlg').addEventListener('close', () => { playing++; $('stageImg').removeAttribute('src'); });
+
+// LINE 圖片偶爾會一時載入失敗（同時載很多張時較常見），失敗的圖等一下自動再試一次，避免出現破圖
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || img.dataset.retry || !img.src.includes('line-scdn.net')) return;
+  img.dataset.retry = '1';
+  setTimeout(() => { img.src = img.src.split('?')[0] + '?retry=' + Date.now(); }, 800);
+}, true);
